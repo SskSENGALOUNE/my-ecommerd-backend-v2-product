@@ -10,6 +10,10 @@ export interface IProductRepository {
   findBySku(sku: string): Promise<Product | null>;
   findAll(): Promise<Product[]>;
   findPaginated(params: PaginationParams): Promise<PaginatedResult<Product>>;
+  /** Public storefront listing: only active products, with optional filters. */
+  findActivePaginated(
+    params: ShopProductFilter,
+  ): Promise<PaginatedResult<Product>>;
   update(entity: Product): Promise<Product>;
   delete(id: string): Promise<void>;
 }
@@ -19,6 +23,11 @@ export interface PaginationParams {
   take: number;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
+}
+
+export interface ShopProductFilter extends PaginationParams {
+  categoryId?: string;
+  search?: string;
 }
 
 export interface PaginatedResult<T> {

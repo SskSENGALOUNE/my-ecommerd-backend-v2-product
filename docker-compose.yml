@@ -1,35 +1,43 @@
+# Dedicated local infra for product-service. Isolated on non-default host ports
+# so it never collides with other projects' Postgres (5432) / MinIO (9000).
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: postgres-nest
+    container_name: product-service-postgres
     restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: product_service
     ports:
-      - "5432:5432"
+      - "5440:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - product_service_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d product_service"]
+      interval: 5s
       timeout: 5s
-      retries: 5
-    networks:
-      - my_network
+      retries: 10
 
-  backend:
-    image: test:dev
-    container_name: backend-nest
+  minio:
+    image: minio/minio:latest
+    container_name: product-service-minio
     restart: unless-stopped
-    env_file:
-      - .env
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
     ports:
-      - "3000:3000"
-    depends_on:
-      - postgres
-
-networks:
-  my_network:
-    external: true
+      - "9100:9000" # S3 API
+      - "9101:9001" # web console
+    volumes:
+      - product_service_miniodata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "mc ready local || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
-  postgres_data:
-  # kafka_data:
+  product_service_pgdata:
+  product_service_miniodata:

@@ -24,4 +24,25 @@ export const appConfig = registerAs("app", () => ({
     ttl: parseInt(process.env.THROTTLE_TTL_MS ?? "60000", 10),
     limit: parseInt(process.env.THROTTLE_LIMIT ?? "100", 10),
   },
+  minio: {
+    endpoint: process.env.MINIO_ENDPOINT ?? "localhost",
+    port: parseInt(process.env.MINIO_PORT ?? "9000", 10),
+    useSSL: process.env.MINIO_USE_SSL === "true",
+    accessKey: process.env.MINIO_ACCESS_KEY ?? "minioadmin",
+    secretKey: process.env.MINIO_SECRET_KEY ?? "minioadmin",
+    bucket: process.env.MINIO_BUCKET ?? "product-images",
+    publicUrl: process.env.MINIO_PUBLIC_URL ?? "",
+    maxBytes: parseInt(
+      process.env.UPLOAD_MAX_BYTES ?? `${5 * 1024 * 1024}`,
+      10,
+    ),
+  },
+  kafka: {
+    enabled: process.env.KAFKA_ENABLED === "true",
+    brokers: (process.env.KAFKA_BROKERS ?? "localhost:9092")
+      .split(",")
+      .map((b) => b.trim())
+      .filter(Boolean),
+    clientId: process.env.KAFKA_CLIENT_ID ?? "product-service",
+  },
 }));

@@ -6,5 +6,6 @@ export class CreateProductCommand {
     public readonly createdBy: string,
     public readonly description?: string | null,
     public readonly stock?: number,
+    public readonly categoryId?: string | null,
   ) {}
 }

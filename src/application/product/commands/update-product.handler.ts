@@ -4,6 +4,14 @@ import { UpdateProductCommand } from "./update-product.command";
 import type { IProductRepository } from "../../../domain/product/product.repository";
 import { PRODUCT_REPOSITORY } from "../../../domain/product/product.repository";
 import { Product } from "../../../domain/product/product.entity";
+import type { ICategoryRepository } from "../../../domain/category/category.repository";
+import { CATEGORY_REPOSITORY } from "../../../domain/category/category.repository";
+import type { IEventPublisher } from "../../../domain/events/event-publisher";
+import {
+  EVENT_PUBLISHER,
+  ProductEventType,
+} from "../../../domain/events/event-publisher";
+import { productEvent } from "../product.events";
 import {
   ConflictDomainException,
   NotFoundDomainException,
@@ -14,6 +22,10 @@ export class UpdateProductHandler implements ICommandHandler<UpdateProductComman
   constructor(
     @Inject(PRODUCT_REPOSITORY)
     private readonly repository: IProductRepository,
+    @Inject(CATEGORY_REPOSITORY)
+    private readonly categories: ICategoryRepository,
+    @Inject(EVENT_PUBLISHER)
+    private readonly events: IEventPublisher,
   ) {}
 
   async execute(command: UpdateProductCommand): Promise<Product> {
@@ -21,6 +33,17 @@ export class UpdateProductHandler implements ICommandHandler<UpdateProductComman
 
     if (!product) {
       throw NotFoundDomainException.forResource("Product", command.id);
+    }
+
+    // When (re)assigning a category, it must reference an existing one.
+    if (command.categoryId !== undefined && command.categoryId !== null) {
+      const category = await this.categories.findById(command.categoryId);
+      if (!category) {
+        throw NotFoundDomainException.forResource(
+          "Category",
+          command.categoryId,
+        );
+      }
     }
 
     // Guard SKU uniqueness only when it actually changes.
@@ -45,10 +68,13 @@ export class UpdateProductHandler implements ICommandHandler<UpdateProductComman
         price: command.price,
         stock: command.stock,
         isActive: command.isActive,
+        categoryId: command.categoryId,
       },
       command.updatedBy,
     );
 
-    return this.repository.update(product);
+    const updated = await this.repository.update(product);
+    await this.events.publish(productEvent(ProductEventType.Updated, updated));
+    return updated;
   }
 }

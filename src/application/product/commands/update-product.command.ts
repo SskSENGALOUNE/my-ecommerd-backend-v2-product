@@ -8,5 +8,6 @@ export class UpdateProductCommand {
     public readonly price?: number,
     public readonly stock?: number,
     public readonly isActive?: boolean,
+    public readonly categoryId?: string | null,
   ) {}
 }

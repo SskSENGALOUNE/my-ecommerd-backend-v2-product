@@ -4,7 +4,9 @@ import {
   IsInt,
   IsOptional,
   IsBoolean,
+  IsUUID,
   Min,
+  ValidateIf,
 } from "class-validator";
 import { ApiPropertyOptional } from "@nestjs/swagger";
 
@@ -52,4 +54,15 @@ export class UpdateProductDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      "Category ID to assign this product to. Send null to detach it from any category.",
+    example: "123e4567-e89b-12d3-a456-426614174000",
+    nullable: true,
+  })
+  @IsOptional()
+  @ValidateIf((o: UpdateProductDto) => o.categoryId !== null)
+  @IsUUID()
+  categoryId?: string | null;
 }

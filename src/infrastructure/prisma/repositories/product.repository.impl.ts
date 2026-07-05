@@ -1,9 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma.service";
+import { Prisma } from "@prisma/client";
 import {
   IProductRepository,
   PaginationParams,
   PaginatedResult,
+  ShopProductFilter,
 } from "../../../domain/product/product.repository";
 import { Product } from "../../../domain/product/product.entity";
 import { ProductMapper } from "../mappers/product.mapper";
@@ -50,6 +52,34 @@ export class ProductRepositoryImpl implements IProductRepository {
         orderBy,
       }),
       this.prisma.product.count(),
+    ]);
+
+    return { items: models.map(ProductMapper.toDomain), total };
+  }
+
+  async findActivePaginated(
+    params: ShopProductFilter,
+  ): Promise<PaginatedResult<Product>> {
+    const where: Prisma.ProductWhereInput = {
+      isActive: true,
+      ...(params.categoryId ? { categoryId: params.categoryId } : {}),
+      ...(params.search
+        ? { name: { contains: params.search, mode: "insensitive" } }
+        : {}),
+    };
+
+    const orderBy = {
+      [params.sortBy ?? "createdAt"]: params.sortOrder ?? "desc",
+    };
+
+    const [models, total] = await this.prisma.$transaction([
+      this.prisma.product.findMany({
+        where,
+        skip: params.skip,
+        take: params.take,
+        orderBy,
+      }),
+      this.prisma.product.count({ where }),
     ]);
 
     return { items: models.map(ProductMapper.toDomain), total };

@@ -15,6 +15,7 @@ export class ProductMapper {
       price: model.price,
       stock: model.stock,
       isActive: model.isActive,
+      categoryId: model.categoryId,
       createdAt: model.createdAt,
       createdBy: model.createdBy,
       updatedAt: model.updatedAt,
@@ -31,6 +32,9 @@ export class ProductMapper {
       price: entity.price,
       stock: entity.stock,
       isActive: entity.isActive,
+      category: entity.categoryId
+        ? { connect: { id: entity.categoryId } }
+        : undefined,
       createdBy: entity.createdBy,
       updatedBy: entity.updatedBy,
     };
@@ -44,6 +48,9 @@ export class ProductMapper {
       price: entity.price,
       stock: entity.stock,
       isActive: entity.isActive,
+      category: entity.categoryId
+        ? { connect: { id: entity.categoryId } }
+        : { disconnect: true },
       updatedBy: entity.updatedBy,
     };
   }

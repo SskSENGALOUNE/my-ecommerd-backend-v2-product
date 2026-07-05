@@ -73,6 +73,7 @@ export class ProductController {
       userId,
       dto.description,
       dto.stock,
+      dto.categoryId,
     );
     const created = await this.commandBus.execute(command);
     return ProductResponseDto.fromDomain(created);
@@ -139,6 +140,7 @@ export class ProductController {
       dto.price,
       dto.stock,
       dto.isActive,
+      dto.categoryId,
     );
     const updated = await this.commandBus.execute(command);
     return ProductResponseDto.fromDomain(updated);

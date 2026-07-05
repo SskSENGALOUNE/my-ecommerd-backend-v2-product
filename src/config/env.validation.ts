@@ -26,4 +26,21 @@ export const envValidationSchema = Joi.object({
   THROTTLE_LIMIT: Joi.number().default(100),
 
   BODY_LIMIT: Joi.string().default("1mb"),
+
+  // ───── MinIO / S3 object storage (product images) ─────
+  MINIO_ENDPOINT: Joi.string().default("localhost"),
+  MINIO_PORT: Joi.number().port().default(9000),
+  MINIO_USE_SSL: Joi.boolean().default(false),
+  MINIO_ACCESS_KEY: Joi.string().default("minioadmin"),
+  MINIO_SECRET_KEY: Joi.string().default("minioadmin"),
+  MINIO_BUCKET: Joi.string().default("product-images"),
+  // Public base URL images are served from; falls back to the MinIO endpoint.
+  MINIO_PUBLIC_URL: Joi.string().uri().optional(),
+  // Max upload size in bytes (default 5 MB).
+  UPLOAD_MAX_BYTES: Joi.number().default(5 * 1024 * 1024),
+
+  // ───── Kafka event publishing ─────
+  KAFKA_ENABLED: Joi.boolean().default(false),
+  KAFKA_BROKERS: Joi.string().default("localhost:9092"),
+  KAFKA_CLIENT_ID: Joi.string().default("product-service"),
 }).unknown(true);

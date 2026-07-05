@@ -4,6 +4,7 @@ import {
   IsNumber,
   IsInt,
   IsOptional,
+  IsUUID,
   Min,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
@@ -40,4 +41,12 @@ export class CreateProductDto {
   @IsInt()
   @Min(0)
   stock?: number;
+
+  @ApiPropertyOptional({
+    description: "Category ID to assign this product to",
+    example: "123e4567-e89b-12d3-a456-426614174000",
+  })
+  @IsOptional()
+  @IsUUID()
+  categoryId?: string;
 }

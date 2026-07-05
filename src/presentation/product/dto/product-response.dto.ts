@@ -31,6 +31,13 @@ export class ProductResponseDto {
   isActive: boolean;
 
   @ApiProperty({
+    description: "Assigned category ID (null if uncategorized)",
+    example: "123e4567-e89b-12d3-a456-426614174000",
+    nullable: true,
+  })
+  categoryId: string | null;
+
+  @ApiProperty({
     description: "Creation timestamp",
     example: "2026-01-05T10:30:00.000Z",
   })
@@ -63,6 +70,7 @@ export class ProductResponseDto {
     dto.price = entity.price;
     dto.stock = entity.stock;
     dto.isActive = entity.isActive;
+    dto.categoryId = entity.categoryId;
     dto.createdAt = entity.createdAt;
     dto.createdBy = entity.createdBy;
     dto.updatedAt = entity.updatedAt;

@@ -9,6 +9,7 @@ export interface ProductProps {
   price: number;
   stock: number;
   isActive: boolean;
+  categoryId: string | null;
   createdAt: Date;
   createdBy: string;
   updatedAt: Date;
@@ -54,6 +55,10 @@ export class Product {
     return this.props.isActive;
   }
 
+  get categoryId(): string | null {
+    return this.props.categoryId;
+  }
+
   get createdAt(): Date {
     return this.props.createdAt;
   }
@@ -77,6 +82,7 @@ export class Product {
     sku: string;
     price: number;
     stock?: number;
+    categoryId?: string | null;
     createdBy: string;
   }): Product {
     const now = new Date();
@@ -88,6 +94,7 @@ export class Product {
       price: Product.validatePrice(input.price),
       stock: Product.validateStock(input.stock ?? 0),
       isActive: true,
+      categoryId: Product.normalizeCategoryId(input.categoryId),
       createdAt: now,
       createdBy: input.createdBy,
       updatedAt: now,
@@ -109,6 +116,7 @@ export class Product {
       price?: number;
       stock?: number;
       isActive?: boolean;
+      categoryId?: string | null;
     },
     updatedBy: string,
   ): void {
@@ -131,6 +139,9 @@ export class Product {
     }
     if (changes.isActive !== undefined) {
       this.props.isActive = changes.isActive;
+    }
+    if (changes.categoryId !== undefined) {
+      this.props.categoryId = Product.normalizeCategoryId(changes.categoryId);
     }
     this.touch(updatedBy);
   }
@@ -195,6 +206,16 @@ export class Product {
       );
     }
     return price;
+  }
+
+  private static normalizeCategoryId(
+    categoryId?: string | null,
+  ): string | null {
+    if (categoryId === undefined || categoryId === null) {
+      return null;
+    }
+    const trimmed = categoryId.trim();
+    return trimmed.length === 0 ? null : trimmed;
   }
 
   private static validateStock(stock: number): number {
