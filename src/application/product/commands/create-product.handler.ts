@@ -1,15 +1,13 @@
-import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject } from '@nestjs/common';
-import { CreateProductCommand } from './create-product.command';
-import type { IProductRepository } from '../../../domain/product/product.repository';
-import { PRODUCT_REPOSITORY } from '../../../domain/product/product.repository';
-import { Product } from '../../../domain/product/product.entity';
-import { ConflictDomainException } from '../../../domain/exceptions';
+import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
+import { Inject } from "@nestjs/common";
+import { CreateProductCommand } from "./create-product.command";
+import type { IProductRepository } from "../../../domain/product/product.repository";
+import { PRODUCT_REPOSITORY } from "../../../domain/product/product.repository";
+import { Product } from "../../../domain/product/product.entity";
+import { ConflictDomainException } from "../../../domain/exceptions";
 
 @CommandHandler(CreateProductCommand)
-export class CreateProductHandler
-  implements ICommandHandler<CreateProductCommand>
-{
+export class CreateProductHandler implements ICommandHandler<CreateProductCommand> {
   constructor(
     @Inject(PRODUCT_REPOSITORY)
     private readonly repository: IProductRepository,

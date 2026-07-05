@@ -1,4 +1,4 @@
-import { Product } from './product.entity';
+import { Product } from "./product.entity";
 
 /**
  * Domain port: speaks the Product entity only. Infrastructure adapters are
@@ -18,7 +18,7 @@ export interface PaginationParams {
   skip: number;
   take: number;
   sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
+  sortOrder?: "asc" | "desc";
 }
 
 export interface PaginatedResult<T> {
@@ -26,4 +26,4 @@ export interface PaginatedResult<T> {
   total: number;
 }
 
-export const PRODUCT_REPOSITORY = Symbol('PRODUCT_REPOSITORY');
+export const PRODUCT_REPOSITORY = Symbol("PRODUCT_REPOSITORY");

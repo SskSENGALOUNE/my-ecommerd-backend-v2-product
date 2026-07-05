@@ -1,5 +1,5 @@
-import { Product as PrismaProduct, Prisma } from '@prisma/client';
-import { Product } from '../../../domain/product/product.entity';
+import { Product as PrismaProduct, Prisma } from "@prisma/client";
+import { Product } from "../../../domain/product/product.entity";
 
 /**
  * Translates between the Prisma persistence model and the Product domain

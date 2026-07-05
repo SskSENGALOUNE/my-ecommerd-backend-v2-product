@@ -1,5 +1,5 @@
-import { randomUUID } from 'crypto';
-import { DomainValidationException } from '../exceptions';
+import { randomUUID } from "crypto";
+import { DomainValidationException } from "../exceptions";
 
 export interface ProductProps {
   id: string;
@@ -116,7 +116,9 @@ export class Product {
       this.props.name = Product.normalizeName(changes.name);
     }
     if (changes.description !== undefined) {
-      this.props.description = Product.normalizeDescription(changes.description);
+      this.props.description = Product.normalizeDescription(
+        changes.description,
+      );
     }
     if (changes.sku !== undefined) {
       this.props.sku = Product.normalizeSku(changes.sku);
@@ -161,17 +163,17 @@ export class Product {
   }
 
   private static normalizeName(name: string): string {
-    const trimmed = name?.trim() ?? '';
+    const trimmed = name?.trim() ?? "";
     if (trimmed.length === 0) {
-      throw new DomainValidationException('Product name must not be empty');
+      throw new DomainValidationException("Product name must not be empty");
     }
     return trimmed;
   }
 
   private static normalizeSku(sku: string): string {
-    const trimmed = sku?.trim().toUpperCase() ?? '';
+    const trimmed = sku?.trim().toUpperCase() ?? "";
     if (trimmed.length === 0) {
-      throw new DomainValidationException('Product SKU must not be empty');
+      throw new DomainValidationException("Product SKU must not be empty");
     }
     return trimmed;
   }
@@ -187,9 +189,9 @@ export class Product {
   }
 
   private static validatePrice(price: number): number {
-    if (typeof price !== 'number' || Number.isNaN(price) || price < 0) {
+    if (typeof price !== "number" || Number.isNaN(price) || price < 0) {
       throw new DomainValidationException(
-        'Product price must be a non-negative number',
+        "Product price must be a non-negative number",
       );
     }
     return price;
@@ -198,7 +200,7 @@ export class Product {
   private static validateStock(stock: number): number {
     if (!Number.isInteger(stock) || stock < 0) {
       throw new DomainValidationException(
-        'Product stock must be a non-negative integer',
+        "Product stock must be a non-negative integer",
       );
     }
     return stock;

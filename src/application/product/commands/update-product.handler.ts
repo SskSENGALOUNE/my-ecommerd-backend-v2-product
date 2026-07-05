@@ -1,18 +1,16 @@
-import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject } from '@nestjs/common';
-import { UpdateProductCommand } from './update-product.command';
-import type { IProductRepository } from '../../../domain/product/product.repository';
-import { PRODUCT_REPOSITORY } from '../../../domain/product/product.repository';
-import { Product } from '../../../domain/product/product.entity';
+import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
+import { Inject } from "@nestjs/common";
+import { UpdateProductCommand } from "./update-product.command";
+import type { IProductRepository } from "../../../domain/product/product.repository";
+import { PRODUCT_REPOSITORY } from "../../../domain/product/product.repository";
+import { Product } from "../../../domain/product/product.entity";
 import {
   ConflictDomainException,
   NotFoundDomainException,
-} from '../../../domain/exceptions';
+} from "../../../domain/exceptions";
 
 @CommandHandler(UpdateProductCommand)
-export class UpdateProductHandler
-  implements ICommandHandler<UpdateProductCommand>
-{
+export class UpdateProductHandler implements ICommandHandler<UpdateProductCommand> {
   constructor(
     @Inject(PRODUCT_REPOSITORY)
     private readonly repository: IProductRepository,
@@ -22,7 +20,7 @@ export class UpdateProductHandler
     const product = await this.repository.findById(command.id);
 
     if (!product) {
-      throw NotFoundDomainException.forResource('Product', command.id);
+      throw NotFoundDomainException.forResource("Product", command.id);
     }
 
     // Guard SKU uniqueness only when it actually changes.
